@@ -1,8 +1,8 @@
 <?php
 
 return [
-    'devUrl' => env('DEV_URL', url('administrator')), 
-    'assetsUrl' => env('ASSETS_URL', url('storage')),
+    'devUrl' => env('DEV_URL', rtrim(env('APP_URL', ''), '/') . '/administrator'),
+    'assetsUrl' => env('ASSETS_URL', rtrim(env('APP_URL', ''), '/') . '/storage'),
     'jk_tenaga' => array("Perempuan","Laki - Laki"), 
     'status_tenaga' => array("Belum Bekerja","Interview","Aktif Bekerja"),
     

@@ -50,6 +50,12 @@ class XenditWebhookController extends Controller
                    ($payload['data']['status'] ?? 
                    ($payload['qr_code']['status'] ?? null));
 
+        // Xendit Fixed Virtual Account Paid (CALLBACK_VIRTUAL_ACCOUNT) webhook payload
+        // does not include a "status" field; callback_virtual_account_id + payment_id indicates paid.
+        if (!$status && !empty($payload['callback_virtual_account_id']) && !empty($payload['payment_id'])) {
+            $status = 'PAID';
+        }
+
         Log::info("Xendit Webhook: Extracted external_id={$external_id}, status={$status}");
 
         if (!$external_id) {
@@ -78,7 +84,7 @@ class XenditWebhookController extends Controller
             }
             
             $success_statuses = ['PAID', 'SETTLED', 'COMPLETED', 'SUCCEEDED'];
-            if (in_array(strtoupper($status), $success_statuses)) {
+            if (in_array(strtoupper((string) $status), $success_statuses)) {
                 $tiket->update([
                     'status_pembayaran' => 'completed',
                     'aktif' => '1'
@@ -103,7 +109,7 @@ class XenditWebhookController extends Controller
 
             if ($puniaPura) {
                 $success_statuses = ['PAID', 'SETTLED', 'COMPLETED', 'SUCCEEDED'];
-                if (in_array(strtoupper($status), $success_statuses)) {
+                if (in_array(strtoupper((string) $status), $success_statuses)) {
                     $puniaPura->update([
                         'status_pembayaran' => 'completed',
                         'tanggal_pembayaran' => now()->toDateString(),
@@ -132,7 +138,7 @@ class XenditWebhookController extends Controller
             }
 
             $success_statuses = ['PAID', 'SETTLED', 'COMPLETED', 'SUCCEEDED'];
-            if (in_array(strtoupper($status), $success_statuses)) {
+            if (in_array(strtoupper((string) $status), $success_statuses)) {
                 $puniaPendatang->update([
                     'status_pembayaran' => 'lunas',
                     'metode_pembayaran' => 'xendit',
@@ -175,9 +181,11 @@ class XenditWebhookController extends Controller
 
         // Potential Statuses: PAID, SETTLED, COMPLETED, SUCCEEDED
         $success_statuses = ['PAID', 'SETTLED', 'COMPLETED', 'SUCCEEDED'];
-        if (in_array(strtoupper($status), $success_statuses)) {
+        if (in_array(strtoupper((string) $status), $success_statuses)) {
             $updateData = [
                 'status_pembayaran' => 'completed',
+                'metode_pembayaran' => 'xendit',
+                'status_verifikasi' => 'approved',
                 'aktif' => '1'
             ];
             

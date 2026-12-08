@@ -107,6 +107,7 @@ public function initiate(Request $request)
             $updateData['metode_pembayaran'] = 'xendit';
         } else {
             $updateData['metode'] = $method;
+            $updateData['metode_pembayaran'] = 'xendit';
         }
         $record->update($updateData);
 
@@ -144,6 +145,14 @@ public function initiate(Request $request)
             if ($external_id) {
                 $simResponse = $this->xendit->simulateVAPayment($external_id, $amount);
                 Log::info("Xendit VA Simulation Triggered for {$external_id}:", ['response' => $simResponse]);
+
+                if (isset($simResponse['error_code']) || (isset($simResponse['status']) && $simResponse['status'] === 'error')) {
+                    return response()->json([
+                        'status' => 'error',
+                        'message' => 'Simulasi Xendit gagal: ' . ($simResponse['message'] ?? $simResponse['error_code'] ?? 'Terjadi kesalahan.')
+                    ], 400);
+                }
+
                 return response()->json([
                     'status' => 'success', 
                     'message' => 'Permintaan simulasi telah dikirim ke Xendit. Mohon tunggu beberapa saat sampai webhook diterima sistem.'

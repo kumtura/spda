@@ -118,14 +118,19 @@
                         if($rows->status_donatur == 3 && isset($usahaMap[$rows->id_usaha])) {
                             $namaDisplay = $usahaMap[$rows->id_usaha];
                         }
+                        $rawMetode = (string) ($rows->metode ?? '');
+                        $rawMetodePembayaran = (string) ($rows->metode_pembayaran ?? '');
                         $metodeDisplay = 'Cash';
-                        if($rows->metode_pembayaran == 'xendit' || $rows->metode_pembayaran == 'online') {
-                            $metodeDisplay = 'Online (Xendit)';
-                        } elseif($rows->metode_pembayaran == 'transfer_manual') {
+                        if ($rawMetodePembayaran === 'xendit' || $rawMetodePembayaran === 'online' || str_ends_with($rawMetode, '_VA') || str_starts_with($rawMetode, 'ID_') || in_array(strtoupper($rawMetode), ['QRIS', 'ID_QRIS'], true) || !empty($rows->xendit_id)) {
+                            $channelLabel = $rawMetode && !in_array($rawMetode, ['0', '1', '2', 'xendit', 'online'], true)
+                                ? ' - ' . str_replace('_', ' ', $rawMetode)
+                                : '';
+                            $metodeDisplay = 'Online (Xendit' . $channelLabel . ')';
+                        } elseif ($rawMetodePembayaran === 'transfer_manual') {
                             $metodeDisplay = 'Transfer Manual';
-                        } elseif($rows->metode == '1' || $rows->metode == 1) {
+                        } elseif ($rawMetode === '1') {
                             $metodeDisplay = 'Transfer Bank';
-                        } elseif($rows->metode == '2' || $rows->metode == 2) {
+                        } elseif ($rawMetode === '2') {
                             $metodeDisplay = 'Cash / Tunai';
                         }
                         $statusVerif = $rows->status_verifikasi ?? 'approved';

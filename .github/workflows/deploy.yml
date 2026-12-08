@@ -110,6 +110,7 @@ jobs:
             set -e
             cd '$DEPLOY_PATH'
 
+            tar -tzf ~/tmp/deploy-app.tar.gz >/dev/null
             rm -rf app config database/migrations database/factories database/seeders resources routes public/build
             tar -xzf ~/tmp/deploy-app.tar.gz -C '$DEPLOY_PATH'
             rm -f ~/tmp/deploy-app.tar.gz
